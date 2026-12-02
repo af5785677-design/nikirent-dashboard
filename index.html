@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f5f7fb">
+  <title>NikiRent | Guest Operations Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand"><div class="brand-mark">N</div><div><strong>NikiRent</strong><span>OPERATIONS</span></div></div>
+      <div class="side-label">РАБОЧЕЕ ПРОСТРАНСТВО</div>
+      <div class="nav-item active"><span class="nav-icon">▦</span> Обзор обращений</div>
+      <div class="sidebar-bottom"><div class="online-dot"></div><span>Локальный режим</span><small>Данные хранятся в браузере</small></div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="breadcrumb">Операции <span>/</span> <b>Обзор обращений</b></div>
+        <div class="top-actions"><span class="today" id="todayLabel"></span><div class="avatar">NR</div></div>
+      </header>
+
+      <section class="page-heading">
+        <div><div class="eyebrow">GUEST OPERATIONS</div><h1>Обзор обращений</h1><p>Контроль входящих запросов и нерешённых бытовых вопросов.</p></div>
+        <div class="month-control"><label for="monthSelect">ПЕРИОД АНАЛИТИКИ</label><select id="monthSelect" aria-label="Выбрать месяц"></select></div>
+      </section>
+
+      <section class="kpi-grid" aria-label="Ключевые показатели">
+        <article class="kpi-card"><div class="kpi-top"><span>Обращения за месяц</span><span class="kpi-icon blue">↗</span></div><div class="kpi-value" id="totalKpi">—</div><div class="kpi-foot" id="periodHint">Выбранный период</div></article>
+        <article class="kpi-card"><div class="kpi-top"><span>Категории с обращениями</span><span class="kpi-icon violet">◈</span></div><div class="kpi-value" id="categoryKpi">—</div><div class="kpi-foot">В выбранном месяце</div></article>
+        <article class="kpi-card"><div class="kpi-top"><span>Открытые бытовые вопросы</span><span class="kpi-icon amber">⌁</span></div><div class="kpi-value" id="openKpi">—</div><div class="kpi-foot">За всю историю данных</div></article>
+        <article class="kpi-card"><div class="kpi-top"><span>Самый старый вопрос</span><span class="kpi-icon red">◷</span></div><div class="kpi-value" id="oldestKpi">—</div><div class="kpi-foot">Дней без решения</div></article>
+      </section>
+
+      <section class="content-grid">
+        <article class="panel analytics-panel">
+          <div class="panel-heading"><div><h2>Структура обращений</h2><p>Распределение по категориям за выбранный месяц</p></div><span class="subtle-pill" id="monthTotalBadge">0 обращений</span></div>
+          <div class="chart-wrap"><canvas id="categoryChart" role="img" aria-label="Диаграмма распределения обращений по категориям"></canvas><div class="empty-chart hidden" id="emptyChart">За этот месяц обращений нет</div></div>
+          <div class="category-list" id="categoryList"></div>
+        </article>
+        <article class="panel insights-panel">
+          <div class="panel-heading"><div><h2>Сводка периода</h2><p>Ключевые наблюдения</p></div><span class="spark-icon">✳</span></div>
+          <div class="insight-highlight"><span class="insight-label">Самая частая категория</span><strong id="topCategory">—</strong><span id="topCategoryShare">Нет данных</span></div>
+          <div class="insight-row"><span>Бытовые вопросы за месяц</span><strong id="householdMonth">0</strong></div>
+          <div class="insight-row"><span>Доля бытовых вопросов</span><strong id="householdShare">0%</strong></div>
+          <div class="insight-row"><span>Данные в наборе</span><strong id="datasetCount">28 записей</strong></div>
+          <div class="insight-note"><span class="note-dot"></span><span id="periodNote">Период обновляется автоматически.</span></div>
+        </article>
+      </section>
+
+      <section class="panel issues-panel">
+        <div class="panel-heading issues-heading"><div><div class="eyebrow">FOLLOW-UP REQUIRED</div><h2>Нерешённые бытовые вопросы</h2><p>Все открытые вопросы категории «🔧быт.вопрос» за всю историю — независимо от выбранного месяца.</p></div><div class="open-count"><strong id="issueCount">0</strong><span>открыто</span></div></div>
+        <div class="filters">
+          <div class="filter-control"><label for="apartmentFilter">АПАРТАМЕНТ</label><select id="apartmentFilter"><option value="">Все апартаменты</option></select></div>
+          <div class="filter-control"><label for="assigneeFilter">ОТВЕТСТВЕННЫЙ</label><select id="assigneeFilter"><option value="">Все ответственные</option></select></div>
+          <div class="filter-control"><label for="statusFilter">СТАТУС</label><select id="statusFilter"><option value="">Все статусы</option><option value="blank">Не указан</option><option value="отложен">Отложен</option><option value="other">Другой</option></select></div>
+          <button class="reset-btn" id="resetFilters" type="button">↺ Сбросить</button>
+        </div>
+        <div class="table-wrap"><table><thead><tr><th>ДАТА</th><th>АПАРТАМЕНТ</th><th>ПРОБЛЕМА</th><th>ОТВЕТСТВЕННЫЙ</th><th>СТАТУС</th><th>ДНЕЙ ОТКРЫТ</th></tr></thead><tbody id="issuesBody"></tbody></table><div class="empty-table hidden" id="emptyIssues">По выбранным фильтрам открытых вопросов нет.</div></div>
+        <div class="table-footer"><span id="visibleIssues">Показано 0 из 0</span><span class="legend"><i></i> Более 30 дней без решения</span></div>
+      </section>
+
+      <section class="upload-panel">
+        <div class="upload-copy"><div class="upload-icon">⇧</div><div><strong>Обновить данные</strong><p>Загрузите новый Excel или CSV. Текущий набор будет заменён после успешной проверки файла.</p><div class="source-meta" id="sourceMeta">Источник: исходный Excel · 28 записей</div></div></div>
+        <div class="upload-actions"><input id="fileInput" type="file" accept=".xlsx,.xls,.csv" hidden><button class="upload-btn" id="uploadBtn" type="button">Загрузить файл <span>↑</span></button><button class="export-btn" id="exportBtn" type="button">Экспорт CSV</button></div>
+      </section>
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+      <footer><span>NikiRent Guest Operations Dashboard</span><span>Работает локально · Без сервера и базы данных</span></footer>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="data/seed-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
